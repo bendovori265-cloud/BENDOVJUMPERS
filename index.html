@@ -239,7 +239,10 @@ var $ = function (id) { return document.getElementById(id); };
 
 /* ---- שרת ---- */
 // שולח את כל מה שידוע על הליד לטופס הגוגל (שורה חדשה בטבלה; הטבלה מציגה את המצב העדכני של כל ליד)
+var STAGE_ORDER = ['השאיר פרטים', 'מתחת לגיל 7', 'ענה על הסקר', 'שובץ'], topStage = -1;
 function save(stage) {
+  var r = STAGE_ORDER.indexOf(stage);
+  if (r < topStage) stage = STAGE_ORDER[topStage]; else topStage = r; // הסטטוס לא חוזר אחורה
   if (DEMO) return Promise.resolve();
   var p = new URLSearchParams(), f = CONFIG.FIELDS, all = Object.assign({ id: leadId, stage: stage }, lead);
   Object.keys(f).forEach(function (k) { if (all[k] != null && all[k] !== '') p.append('entry.' + f[k], String(all[k])); });
