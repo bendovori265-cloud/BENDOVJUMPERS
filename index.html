@@ -174,7 +174,14 @@ a{color:var(--beige)}
         <div class="total"><span>לתשלום</span><strong id="sumPrice"></strong></div>
       </div>
       <p class="lead" style="font-size:15px">סיור בחווה, היכרות עם הנבחרת ושיעור עם נתיב, שבו נתאים לך את הסוס והמאמן. המועד שמור לך, והשיבוץ מאושר אחרי התשלום.</p>
-      <p class="hint" id="bitNote"></p>
+      <div id="bitBox" style="display:none;background:rgba(244,237,224,.08);border:1px solid var(--line);border-radius:16px;padding:16px;flex-direction:column;gap:10px">
+        <span style="font-size:14px;color:var(--beige)">איך משלמים: מעבירים <b id="bitSum"></b> ב-Bit למספר</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <strong id="bitNum" style="font-size:22px;letter-spacing:.02em;direction:ltr;white-space:nowrap;color:#fff"></strong>
+          <button type="button" id="bitCopy" class="btn ghost" style="flex:none;min-height:44px;font-size:14px;padding:0 12px">העתקת המספר</button>
+        </div>
+        <span class="hint">אחרי ההעברה לוחצים על הכפתור למטה.</span>
+      </div>
     </div>
 
     <div class="screen center" data-s="9">
@@ -209,7 +216,7 @@ var CONFIG = {
   DEMO: false,                          // true = מצב הדגמה, לא שומר כלום
   PRICE: 250,
   BIT_LINK: '',                         // קישור תשלום של Bit / PayBox. אם אין, ממלאים את BIT_PHONE
-  BIT_PHONE: '',                        // מספר להעברה ב-Bit, למשל 055-6629407
+  BIT_PHONE: '055-6629407',             // מספר להעברה ב-Bit
   WHATSAPP: '972556629407',             // המספר שאליו הלקוח שולח אישור
   SITE: 'https://bendovjumpers.com/',
   PLACE: 'חוות סנדורה, ראשון לציון'
@@ -394,7 +401,15 @@ function init() {
   if (CONFIG.BIT_LINK) { pay.href = CONFIG.BIT_LINK; pay.textContent = 'לתשלום ' + CONFIG.PRICE + ' ₪ ב-Bit'; }
   else {
     pay.removeAttribute('href'); pay.removeAttribute('target'); pay.textContent = 'העברתי ' + CONFIG.PRICE + ' ₪ ב-Bit';
-    $('bitNote').textContent = CONFIG.BIT_PHONE ? 'מעבירים ' + CONFIG.PRICE + ' ₪ ב-Bit למספר ' + CONFIG.BIT_PHONE + ', ולוחצים על הכפתור.' : '';
+    if (CONFIG.BIT_PHONE) {
+      $('bitBox').style.display = 'flex';
+      $('bitSum').textContent = CONFIG.PRICE + ' ₪';
+      $('bitNum').textContent = CONFIG.BIT_PHONE;
+      $('bitCopy').onclick = function () {
+        var done = function () { $('bitCopy').textContent = 'הועתק ✓'; };
+        try { navigator.clipboard.writeText(CONFIG.BIT_PHONE.replace(/\D/g, '')).then(done, done); } catch (e) { done(); }
+      };
+    }
   }
   var setDone = function () {
     var name = $('name').value.trim();
