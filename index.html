@@ -182,10 +182,7 @@ a{color:var(--beige)}
       <p class="lead" style="font-size:15px">סיור בחווה, היכרות עם הנבחרת ושיעור עם נתיב, שבו נתאים לך את הסוס והמאמן. המועד שמור לך, והשיבוץ מאושר אחרי התשלום.</p>
       <div id="bitBox" style="display:none;background:rgba(244,237,224,.08);border:1px solid var(--line);border-radius:16px;padding:16px;flex-direction:column;gap:10px">
         <span style="font-size:14px;color:var(--beige)">איך משלמים: מעבירים <b id="bitSum"></b> ב-Bit למספר</span>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <strong id="bitNum" style="font-size:22px;letter-spacing:.02em;direction:ltr;white-space:nowrap;color:#fff"></strong>
-          <button type="button" id="bitCopy" class="btn ghost" style="flex:none;min-height:44px;font-size:14px;padding:0 12px">העתקת המספר</button>
-        </div>
+        <strong id="bitNum" style="font-size:24px;letter-spacing:.02em;direction:ltr;text-align:right;white-space:nowrap;color:#fff"></strong>
         <a id="bitOpen" class="btn" target="_blank" rel="noopener" style="flex:none;min-height:50px;font-size:16px">פתיחת אפליקציית Bit</a>
         <span class="hint">המספר מועתק אוטומטית. ב-Bit מדביקים אותו, רושמים 250 ₪ ומאשרים. אחרי ההעברה לוחצים על הכפתור למטה.</span>
       </div>
@@ -415,10 +412,6 @@ function init() {
       var ua = navigator.userAgent || '';
       $('bitOpen').href = /android/i.test(ua) ? 'https://play.google.com/store/apps/details?id=com.bnhp.payments.paymentsapp' : 'https://apps.apple.com/il/app/bit/id1182007739';
       $('bitOpen').addEventListener('click', function () { try { navigator.clipboard.writeText(CONFIG.BIT_PHONE.replace(/\D/g, '')); } catch (e) {} });
-      $('bitCopy').onclick = function () {
-        var done = function () { $('bitCopy').textContent = 'הועתק ✓'; };
-        try { navigator.clipboard.writeText(CONFIG.BIT_PHONE.replace(/\D/g, '')).then(done, done); } catch (e) { done(); }
-      };
     }
   }
   var setDone = function () {
