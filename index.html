@@ -103,7 +103,7 @@ a{color:var(--beige)}
       <span class="eyebrow">BEN DOV JUMPERS · חוות סנדורה</span>
       <h1>הצעד הראשון שלך לנבחרת</h1>
       <p class="lead">שיעור ניסיון אמיתי, עם סוס שמתאים בדיוק לך. 60 שניות של שאלות, ואת המועד משריינים כאן.</p>
-      <button class="btn" style="margin-top:10px;flex:none" onclick="go(1)">לשריון שיעור ניסיון</button>
+      <button class="btn" style="margin-top:10px;flex:none" onclick="go(1)">בואו נתחיל</button>
     </div>
   </div>
 </section>
@@ -179,7 +179,7 @@ a{color:var(--beige)}
         <hr>
         <div class="total"><span>לתשלום</span><strong id="sumPrice"></strong></div>
       </div>
-      <p class="lead" style="font-size:15px">סיור בחווה, היכרות עם הנבחרת ושיעור עם נתיב, שבו נתאים לך את הסוס והמאמן. המועד שמור לך, והשיבוץ מאושר אחרי התשלום.</p>
+      <p class="lead" style="font-size:15px">סיור בחווה, היכרות עם הנבחרת ושיעור עם נתיב, שבו נתאים לך את הסוס והמאמן. המועד נסגר עבורך ברגע שמשלמים ב-Bit. עד אז הוא עדיין פתוח גם לאחרים.</p><p class="err" id="err8"></p>
       <div id="bitBox" style="display:none;background:rgba(244,237,224,.08);border:1px solid var(--line);border-radius:16px;padding:16px;flex-direction:column;gap:10px">
         <span style="font-size:14px;color:var(--beige)">איך משלמים: מעבירים <b id="bitSum"></b> ב-Bit למספר</span>
         <strong id="bitNum" style="font-size:24px;letter-spacing:.02em;direction:ltr;text-align:right;white-space:nowrap;color:#fff"></strong>
@@ -192,7 +192,7 @@ a{color:var(--beige)}
       <div class="check" style="margin-top:36px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0E1F3A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
       <h2>נתראה בחווה!</h2>
       <p class="lead" id="doneLine"></p>
-      <a class="btn" id="waConfirm" target="_blank" rel="noopener" style="flex:none;width:100%">שליחת אישור בוואטסאפ</a>
+      <a class="btn" id="waConfirm" target="_blank" rel="noopener" style="flex:none;width:100%">שליחת אישור התשלום בוואטסאפ</a>
       <a class="link" id="siteLink2" target="_blank" rel="noopener">בינתיים, להכיר את הנבחרת באתר</a>
     </div>
 
@@ -239,7 +239,7 @@ var $ = function (id) { return document.getElementById(id); };
 
 /* ---- שרת ---- */
 // שולח את כל מה שידוע על הליד לטופס הגוגל (שורה חדשה בטבלה; הטבלה מציגה את המצב העדכני של כל ליד)
-var STAGE_ORDER = ['השאיר פרטים', 'מתחת לגיל 7', 'ענה על הסקר', 'שובץ'], topStage = -1;
+var STAGE_ORDER = ['השאיר פרטים', 'מתחת לגיל 7', 'ענה על הסקר', 'בחר מועד – לא שילם', 'שילם – לאמת ב-Bit'], topStage = -1;
 function save(stage) {
   var r = STAGE_ORDER.indexOf(stage);
   if (r < topStage) stage = STAGE_ORDER[topStage]; else topStage = r; // הסטטוס לא חוזר אחורה
@@ -377,13 +377,14 @@ function openSlots() {
 
 function book() {
   var d = st.days[st.day]; if (!d || !st.time) return;
-  var btn = $('nextBtn'); btn.disabled = true; btn.textContent = 'שומרים לך את המועד…';
+  var btn = $('nextBtn'); btn.disabled = true; btn.textContent = 'בודקים שהמועד פנוי…';
   var time = st.time;
   loadSlots().then(function (r) {
     var still = (r.days || []).filter(function (x) { return x.date === d.date && x.times.indexOf(time) > -1; }).length > 0;
     if (!still) return { ok: false };
     lead.slot = d.date + ' ' + time;
-    return save('שובץ').then(function () { return { ok: true }; });
+    save('בחר מועד – לא שילם');
+    return { ok: true };
   }).then(function (r) {
     if (!r || !r.ok) {
       $('err7').textContent = 'המועד הזה נתפס הרגע. בחרו מועד אחר 🙏'; $('err7').classList.add('on');
@@ -396,7 +397,18 @@ function book() {
 }
 
 function paid() {
-  setTimeout(function () { go(9); }, 600);
+  var pay = $('payBtn'); if (pay.dataset.busy) return; pay.dataset.busy = '1';
+  var label = pay.textContent; pay.textContent = 'סוגרים לך את המועד…';
+  var d = st.days[st.day], time = st.time;
+  loadSlots().then(function (r) {
+    var still = (r.days || []).filter(function (x) { return x.date === d.date && x.times.indexOf(time) > -1; }).length > 0;
+    if (!still) {
+      pay.dataset.busy = ''; pay.textContent = label;
+      $('err8').textContent = 'המועד הזה נסגר הרגע על ידי מישהו אחר. אם כבר העברת תשלום, שלחו לנו הודעה בוואטסאפ ונמצא מועד אחר.';
+      $('err8').classList.add('on'); return;
+    }
+    return save('שילם – לאמת ב-Bit').then(function () { go(9); });
+  }).catch(function () { pay.dataset.busy = ''; pay.textContent = label; });
 }
 
 function init() {
@@ -407,7 +419,7 @@ function init() {
   var pay = $('payBtn');
   if (CONFIG.BIT_LINK) { pay.href = CONFIG.BIT_LINK; pay.textContent = 'לתשלום ' + CONFIG.PRICE + ' ₪ ב-Bit'; }
   else {
-    pay.removeAttribute('href'); pay.removeAttribute('target'); pay.textContent = 'העברתי ' + CONFIG.PRICE + ' ₪ ב-Bit';
+    pay.removeAttribute('href'); pay.removeAttribute('target'); pay.textContent = 'שילמתי – סגירת המועד';
     if (CONFIG.BIT_PHONE) {
       $('bitBox').style.display = 'flex';
       $('bitSum').textContent = CONFIG.PRICE + ' ₪';
@@ -419,8 +431,8 @@ function init() {
   }
   var setDone = function () {
     var name = $('name').value.trim();
-    $('doneLine').textContent = 'השיעור שלך שוריין ל' + st.slot + '. שלחו לנו אישור בוואטסאפ, וניפגש בחווה.';
-    $('waConfirm').href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('היי, כאן ' + name + '. שריינתי שיעור ניסיון ל' + st.slot + ' והעברתי תשלום של ' + CONFIG.PRICE + ' ₪.');
+    $('doneLine').textContent = 'השיעור שלך נסגר ל' + st.slot + '. שלחו לנו בוואטסאפ צילום של אישור ההעברה ב-Bit, וניפגש בחווה.';
+    $('waConfirm').href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('היי, כאן ' + name + '. שריינתי שיעור ניסיון ל' + st.slot + ' והעברתי ' + CONFIG.PRICE + ' ₪ ב-Bit. מצרף/ת צילום של אישור ההעברה.');
   };
   var origGo = go; go = function (n) { origGo(n); if (n === 8) $('sumSlot').textContent = st.slot; if (n === 9) setDone(); };
   if (DEMO) { var b = document.createElement('div'); b.className = 'demo'; b.textContent = 'מצב הדגמה – לא נשמר'; document.body.appendChild(b); }
